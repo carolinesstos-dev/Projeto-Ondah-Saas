@@ -148,7 +148,6 @@ async function carregarProdutos() {
       return;
     }
 
-    // 204 = excluída de verdade. 200 = tinha pedido vinculado e foi desativada em vez de excluída.
     if (resposta.status === 200) {
       const dados = await resposta.json();
       if (dados.aviso) alert(dados.aviso);

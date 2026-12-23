@@ -18,8 +18,7 @@ async function criar(req, res) {
   }
 
   try {
-    // Busca o preço e confere se cada variação realmente pertence a essa vendedora
-    // (nunca confiar no preço vindo do cliente).
+    
     const itensValidados = [];
     for (const item of itens) {
       const variacaoResult = await pool.query(

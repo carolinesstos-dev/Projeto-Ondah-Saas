@@ -21,7 +21,6 @@ async function buscarVariacaoPorId(id) {
   return resultado.rows[0] || null;
 }
 
-// Traz a variação junto com o usuario_id do dono do produto (para checagem de posse no controller)
 async function buscarVariacaoComDono(variacaoId) {
   const resultado = await pool.query(
     `SELECT v.id, v.produto_id, v.cor, v.tamanho, v.preco, v.quantidade_estoque, v.criado_em,
@@ -59,8 +58,6 @@ async function excluirVariacao(id) {
   await pool.query('DELETE FROM variacoes WHERE id = $1', [id]);
 }
 
-// Usado quando a exclusão real falha por haver pedidos vinculados (FK 23503).
-// Marca a variação como inativa: some das telas, mas o histórico dos pedidos continua íntegro.
 async function desativarVariacao(id) {
   const resultado = await pool.query(
     `UPDATE variacoes SET ativo = false WHERE id = $1

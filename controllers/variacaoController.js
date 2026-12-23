@@ -75,8 +75,7 @@ async function remove(req, res) {
     res.status(204).send();
   } catch (err) {
     if (err.code === "23503") {
-      // Já existem pedidos vinculados: não dá pra apagar sem quebrar o histórico.
-      // Em vez de bloquear, desativa a variação (some das telas, mas o registro é preservado).
+      
       const desativada = await variacaoModel.desativarVariacao(req.params.id);
       return res.status(200).json({
         aviso: "Esta variação já tem pedidos registrados e foi desativada em vez de excluída.",

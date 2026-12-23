@@ -32,7 +32,6 @@ async function criarProduto(nome, descricao, usuarioId) {
   try {
     await client.query('BEGIN');
 
-    // Trava por usuária: evita que dois cadastros simultâneos calculem o mesmo próximo código
     await client.query('SELECT pg_advisory_xact_lock($1)', [usuarioId]);
 
     const proximoCodigoResult = await client.query(
