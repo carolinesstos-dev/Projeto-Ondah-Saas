@@ -1,5 +1,3 @@
-const fs = require("fs");
-const path = require("path");
 const fotoModel = require("../models/fotoModel");
 const produtoModel = require("../models/produtoModel");
 
@@ -9,9 +7,7 @@ async function index(req, res) {
     req.usuarioId,
   );
   if (!produto) return res.status(404).json({ erro: "Produto não encontrado" });
-
-  const fotos = await fotoModel.listarFotosPorProduto(req.params.produtoId);
-  res.json(fotos);
+  res.json(await fotoModel.listarFotosPorProduto(req.params.produtoId));
 }
 
 async function upload(req, res) {
@@ -21,26 +17,22 @@ async function upload(req, res) {
   );
   if (!produto) return res.status(404).json({ erro: "Produto não encontrado" });
 
-  const jaExistentes = await fotoModel.contarFotosPorProduto(
+  const existentes = await fotoModel.contarFotosPorProduto(
     req.params.produtoId,
   );
-  const novosArquivos = req.files || [];
-
-  if (jaExistentes + novosArquivos.length > 3) {
-    novosArquivos.forEach((arquivo) => fs.unlinkSync(arquivo.path));
-    return res.status(400).json({
-      erro: `Limite de 3 fotos por produto. Já existem ${jaExistentes}.`,
-    });
+  const arquivos = req.files || [];
+  if (existentes + arquivos.length > 3) {
+    return res
+      .status(400)
+      .json({ erro: `Limite de 3 fotos. Já existem ${existentes}.` });
   }
 
-  const fotosCriadas = [];
-  for (const arquivo of novosArquivos) {
-    const url = `/uploads/${arquivo.filename}`;
-    const foto = await fotoModel.criarFoto(req.params.produtoId, url);
-    fotosCriadas.push(foto);
+  const criadas = [];
+  for (const a of arquivos) {
+    const url = `data:${a.mimetype};base64,${a.buffer.toString("base64")}`;
+    criadas.push(await fotoModel.criarFoto(req.params.produtoId, url));
   }
-
-  res.status(201).json(fotosCriadas);
+  res.status(201).json(criadas);
 }
 
 async function remove(req, res) {
@@ -48,12 +40,6 @@ async function remove(req, res) {
   if (!foto || foto.usuario_id !== req.usuarioId) {
     return res.status(404).json({ erro: "Foto não encontrada" });
   }
-
-  const caminhoArquivo = path.join("public", foto.url);
-  if (fs.existsSync(caminhoArquivo)) {
-    fs.unlinkSync(caminhoArquivo);
-  }
-
   await fotoModel.excluirFoto(req.params.id);
   res.status(204).send();
 }
